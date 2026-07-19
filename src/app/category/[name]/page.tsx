@@ -154,7 +154,7 @@ gap-6
 
 {
 
-products.map(product=>(
+products.map((product:any)=>(
 
 
 
