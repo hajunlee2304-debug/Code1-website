@@ -14,7 +14,7 @@ export async function GET() {
       ...new Set(
         products
           .map((p: any) => p.category)
-          .filter((c) => c && c.trim() !== "")
+          .filter((c: any) => c && c.trim() !== "")
       ),
     ];
 
