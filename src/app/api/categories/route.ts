@@ -13,7 +13,7 @@ export async function GET() {
       "전체",
       ...new Set(
         products
-          .map((p) => p.category)
+          .map((p: any) => p.category)
           .filter((c) => c && c.trim() !== "")
       ),
     ];
