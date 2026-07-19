@@ -434,7 +434,7 @@ gap-5
 
 {
 
-recommendProducts.map(item=>(
+recommendProducts.map((item:any)=>(
 
 
 <Link
