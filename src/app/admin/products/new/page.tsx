@@ -1,40 +1,66 @@
 "use client";
 
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-
 
 
 export default function ProductCreatePage(){
 
-
 const router = useRouter();
 
 
-
 const [name,setName] = useState("");
-
 const [price,setPrice] = useState("");
-
 const [stock,setStock] = useState("");
-
 const [unlimited,setUnlimited] = useState(false);
 
-
 const [category,setCategory] = useState("");
+const [categories,setCategories] = useState<string[]>([]);
 
 const [image,setImage] = useState("");
-
 const [images,setImages] = useState("");
-
 const [description,setDescription] = useState("");
-
 const [purchaseUrl,setPurchaseUrl] = useState("");
-
 
 const [loading,setLoading] = useState(false);
 
+
+
+
+// 카테고리 불러오기
+
+async function loadCategories(){
+
+try{
+
+const res = await fetch("/api/categories",{
+cache:"no-store"
+});
+
+
+const data = await res.json();
+
+
+if(Array.isArray(data)){
+setCategories(data);
+}
+
+
+}catch(error){
+
+console.error(error);
+
+}
+
+}
+
+
+
+useEffect(()=>{
+
+loadCategories();
+
+},[]);
 
 
 
@@ -44,14 +70,11 @@ const [loading,setLoading] = useState(false);
 async function addProduct(){
 
 
-
 if(!name || !price){
-
 
 alert("상품명과 가격은 필수입니다.");
 
 return;
-
 
 }
 
@@ -61,40 +84,27 @@ setLoading(true);
 
 
 
-
 try{
-
 
 
 const res = await fetch("/api/products",{
 
-
 method:"POST",
-
 
 headers:{
 
-
 "Content-Type":"application/json"
-
 
 },
 
 
-
 body:JSON.stringify({
-
-
 
 name,
 
-
 description,
 
-
 price:Number(price),
-
-
 
 stock:
 
@@ -109,38 +119,24 @@ unlimited
 Number(stock || 0),
 
 
-
 category,
-
 
 image,
 
-
-
 purchaseUrl,
-
 
 
 images:
 
 images
-
 .split("\n")
-
 .map(v=>v.trim())
-
 .filter(v=>v),
-
 
 
 })
 
-
-
 });
-
-
-
 
 
 
@@ -148,21 +144,15 @@ const data = await res.json();
 
 
 
-
 if(!res.ok){
-
 
 alert(data.error ?? "등록 실패");
 
-
 console.error(data);
-
 
 return;
 
-
 }
-
 
 
 
@@ -173,33 +163,21 @@ router.push("/admin/products");
 
 
 
-
-
 }catch(error){
 
-
 console.error(error);
-
 
 alert("등록 실패");
 
 
-
 }finally{
-
 
 setLoading(false);
 
-
 }
 
 
-
 }
-
-
-
-
 
 
 
@@ -207,13 +185,11 @@ setLoading(false);
 
 return (
 
-
 <main className="
 min-h-screen
 bg-gray-100
 p-10
 ">
-
 
 
 <div className="
@@ -224,9 +200,6 @@ rounded-xl
 shadow
 p-8
 ">
-
-
-
 
 
 <h1 className="
@@ -242,16 +215,9 @@ mb-8
 
 
 
-
-
-
-
 <div className="
 space-y-4
 ">
-
-
-
 
 
 <input
@@ -271,9 +237,6 @@ text-gray-900
 "
 
 />
-
-
-
 
 
 
@@ -297,9 +260,57 @@ text-gray-900
 
 />
 
+{/* 카테고리 */}
+
+<div className="
+flex
+gap-2
+">
 
 
+<select
 
+value={category}
+
+onChange={(e)=>setCategory(e.target.value)}
+
+className="
+flex-1
+border
+rounded-lg
+p-3
+text-gray-900
+"
+
+>
+
+<option value="">
+카테고리 선택
+</option>
+
+
+{
+
+categories.map((item)=>(
+
+<option
+
+key={item}
+
+value={item}
+
+>
+
+{item}
+
+</option>
+
+))
+
+}
+
+
+</select>
 
 
 
@@ -309,10 +320,10 @@ value={category}
 
 onChange={(e)=>setCategory(e.target.value)}
 
-placeholder="카테고리"
+placeholder="직접 입력"
 
 className="
-w-full
+flex-1
 border
 rounded-lg
 p-3
@@ -321,6 +332,8 @@ text-gray-900
 
 />
 
+
+</div>
 
 
 
@@ -332,7 +345,6 @@ flex
 items-center
 gap-3
 ">
-
 
 
 <input
@@ -357,9 +369,7 @@ font-bold
 </span>
 
 
-
 </div>
-
 
 
 
@@ -395,7 +405,6 @@ text-gray-900
 )
 
 }
-
 
 
 
@@ -450,7 +459,6 @@ text-gray-900
 
 
 
-
 <textarea
 
 value={images}
@@ -481,7 +489,6 @@ text-gray-900
 
 
 
-
 <textarea
 
 value={description}
@@ -503,11 +510,6 @@ text-gray-900
 
 
 
-
-
-
-
-
 <button
 
 onClick={addProduct}
@@ -526,7 +528,6 @@ font-bold
 
 >
 
-
 {
 
 loading
@@ -541,13 +542,7 @@ loading
 
 }
 
-
-
 </button>
-
-
-
-
 
 
 
@@ -561,7 +556,6 @@ loading
 
 
 );
-
 
 
 }

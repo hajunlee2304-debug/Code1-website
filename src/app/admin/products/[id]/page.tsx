@@ -6,7 +6,6 @@ import { useParams, useRouter } from "next/navigation";
 
 export default function ProductEditPage(){
 
-
 const params = useParams();
 
 const router = useRouter();
@@ -22,13 +21,60 @@ const [price,setPrice] = useState("");
 
 const [stock,setStock] = useState("");
 
+const [unlimited,setUnlimited] = useState(false);
+
+
+const [category,setCategory] = useState("");
+
+const [categories,setCategories] = useState<string[]>([]);
+
+
 const [image,setImage] = useState("");
 
 const [purchaseUrl,setPurchaseUrl] = useState("");
 
 const [description,setDescription] = useState("");
 
+
 const [loading,setLoading] = useState(false);
+
+
+
+
+
+// 카테고리 불러오기
+
+async function loadCategories(){
+
+try{
+
+
+const res = await fetch("/api/categories",{
+
+cache:"no-store"
+
+});
+
+
+const data = await res.json();
+
+
+if(Array.isArray(data)){
+
+setCategories(data);
+
+}
+
+
+}catch(error){
+
+console.error(error);
+
+}
+
+
+}
+
 
 
 
@@ -51,15 +97,13 @@ cache:"no-store"
 
 
 
-const text = await res.text();
+const data = await res.json();
 
 
 
 if(!res.ok){
 
-console.error(text);
-
-alert("상품을 불러올 수 없습니다.");
+alert(data.error);
 
 return;
 
@@ -67,15 +111,27 @@ return;
 
 
 
-const data = JSON.parse(text);
-
-
-
 setName(data.name ?? "");
 
 setPrice(String(data.price ?? ""));
 
+
+if(data.stock === -1){
+
+setUnlimited(true);
+
+setStock("");
+
+}else{
+
+setUnlimited(false);
+
 setStock(String(data.stock ?? ""));
+
+}
+
+
+setCategory(data.category ?? "");
 
 setImage(data.image ?? "");
 
@@ -86,7 +142,6 @@ setDescription(data.description ?? "");
 
 
 }catch(error){
-
 
 console.error(error);
 
@@ -101,36 +156,24 @@ alert("상품 불러오기 실패");
 
 
 
-
 useEffect(()=>{
 
 
 if(id && id !== "undefined"){
 
-
 loadProduct();
 
+loadCategories();
 
 }
 
 
 },[id]);
 
-
-
-
-
-
-
-
-
-// 수정
-
 async function updateProduct(){
 
 
 setLoading(true);
-
 
 
 try{
@@ -157,13 +200,29 @@ name,
 
 price:Number(price),
 
-stock:Number(stock),
+
+stock:
+
+unlimited
+
+?
+
+"unlimited"
+
+:
+
+Number(stock || 0),
+
+
+
+category,
 
 image,
 
 purchaseUrl,
 
 description
+
 
 })
 
@@ -174,31 +233,20 @@ description
 
 
 
-
-
-const text = await res.text();
+const data = await res.json();
 
 
 
 if(!res.ok){
 
-console.error(text);
+alert(data.error ?? "수정 실패");
 
-alert("수정 실패");
+console.error(data);
 
 return;
 
 }
 
-
-
-const data = JSON.parse(text);
-
-
-
-
-
-if(data.message){
 
 
 alert("수정 완료");
@@ -207,19 +255,8 @@ alert("수정 완료");
 router.push("/admin/products");
 
 
-}else{
-
-
-alert(data.error);
-
-
-}
-
-
-
 
 }catch(error){
-
 
 console.error(error);
 
@@ -228,18 +265,12 @@ alert("수정 오류");
 
 }finally{
 
-
 setLoading(false);
 
-
 }
 
 
-
 }
-
-
-
 
 
 
@@ -279,9 +310,6 @@ mb-8
 
 
 
-
-
-
 <div className="
 space-y-4
 ">
@@ -307,8 +335,6 @@ text-gray-900
 "
 
 />
-
-
 
 
 
@@ -340,6 +366,129 @@ text-gray-900
 
 
 
+<div className="
+flex
+gap-2
+">
+
+
+<select
+
+value={category}
+
+onChange={(e)=>setCategory(e.target.value)}
+
+className="
+flex-1
+border
+rounded-lg
+p-3
+text-gray-900
+"
+
+>
+
+
+<option value="">
+
+카테고리 선택
+
+</option>
+
+
+
+{
+
+categories.map((item)=>(
+
+<option
+
+key={item}
+
+value={item}
+
+>
+
+{item}
+
+</option>
+
+
+))
+
+}
+
+
+</select>
+
+
+
+<input
+
+value={category}
+
+onChange={(e)=>setCategory(e.target.value)}
+
+placeholder="직접 입력"
+
+className="
+flex-1
+border
+rounded-lg
+p-3
+text-gray-900
+"
+
+/>
+
+
+</div>
+
+
+
+
+
+<div className="
+flex
+items-center
+gap-3
+">
+
+
+<input
+
+type="checkbox"
+
+checked={unlimited}
+
+onChange={(e)=>setUnlimited(e.target.checked)}
+
+/>
+
+
+
+<span className="
+text-gray-900
+font-bold
+">
+
+재고 무제한
+
+</span>
+
+
+</div>
+
+
+
+
+
+
+{
+
+!unlimited && (
+
+
 <input
 
 type="number"
@@ -361,7 +510,9 @@ text-gray-900
 />
 
 
+)
 
+}
 
 
 
@@ -383,8 +534,6 @@ text-gray-900
 "
 
 />
-
-
 
 
 
@@ -414,8 +563,6 @@ text-gray-900
 
 
 
-
-
 <textarea
 
 value={description}
@@ -434,9 +581,6 @@ text-gray-900
 "
 
 />
-
-
-
 
 
 
@@ -483,8 +627,6 @@ loading
 
 
 
-
-
 </div>
 
 
@@ -492,6 +634,7 @@ loading
 
 
 </main>
+
 
 );
 

@@ -198,14 +198,3 @@ model FAQ {
 
 }
 
-model About {
-
-  id Int @id @default(autoincrement())
-
-  title String
-
-  content String
-
-  updatedAt DateTime @updatedAt
-
-}
